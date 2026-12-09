@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-
 export type Lang = "id" | "en";
 
-type Dict = typeof translations.id;
+
+export type Dict = typeof translations.id;
 
 export const translations = {
   id: {
@@ -91,7 +90,7 @@ export const translations = {
       ],
     },
     skills: {
-      eyebrow: "💼 Keahlian & Kompetensi",
+      eyebrow: "Keahlian & Kompetensi",
       title: "Kemampuan teknis.",
       groups: [
         {
@@ -136,7 +135,7 @@ export const translations = {
       ],
     },
     projects: {
-      eyebrow: "✨ Proyek",
+      eyebrow: "Proyek",
       title: "Karya & riset unggulan.",
       subtitle:
         "Dari pengembangan web hingga analisis sistem — berikut beberapa proyek yang menunjukkan keahlian dan pengalaman saya.",
@@ -227,7 +226,7 @@ export const translations = {
         "Saat ini saya terbuka untuk proyek freelance, kolaborasi, dan kesempatan kerja baru.",
       email: "Kirim Email",
       whatsapp: "WhatsApp",
-      location: "📍 Slipi, Jakarta Barat",
+      location: "Slipi, Jakarta Barat",
     },
     footer: {
       time: "Waktu lokal:",
@@ -323,7 +322,7 @@ export const translations = {
       ],
     },
     skills: {
-      eyebrow: "💼 Skills & Expertise",
+      eyebrow: "Skills & Expertise",
       title: "Technical proficiency.",
       groups: [
         {
@@ -368,7 +367,7 @@ export const translations = {
       ],
     },
     projects: {
-      eyebrow: "✨ Projects",
+      eyebrow: "Projects",
       title: "Featured work & research.",
       subtitle:
         "From web development to system analysis, here are some projects that showcase my skills and experience.",
@@ -459,7 +458,7 @@ export const translations = {
         "I'm currently available for freelance work, collaboration, and new opportunities.",
       email: "Email Me",
       whatsapp: "WhatsApp",
-      location: "📍 Slipi, West Jakarta",
+      location: "Slipi, West Jakarta",
     },
     footer: {
       time: "Local time:",
@@ -470,70 +469,3 @@ export const translations = {
     },
   },
 } as const;
-
-type LangContextValue = {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-  toggleLang: () => void;
-  t: Dict;
-};
-
-const LanguageContext = createContext<LangContextValue | null>(null);
-
-const STORAGE_KEY = "jacly-portfolio-lang";
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Default to Indonesian; hydrate from localStorage after mount
-  const [lang, setLangState] = useState<Lang>("id");
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "id" || saved === "en") {
-        setLangState(saved);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  // Keep <html lang="..."> in sync with current language
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
-    }
-  }, [lang]);
-
-  const setLang = (l: Lang) => {
-    setLangState(l);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, l);
-    } catch {
-      // ignore
-    }
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = l;
-    }
-  };
-
-  const toggleLang = () => setLang(lang === "id" ? "en" : "id");
-
-  const value: LangContextValue = {
-    lang,
-    setLang,
-    toggleLang,
-    t: translations[lang] as Dict,
-  };
-
-  return (
-    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
-  );
-}
-
-export function useLanguage() {
-  const ctx = useContext(LanguageContext);
-  if (!ctx) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
-  }
-  return ctx;
-}
